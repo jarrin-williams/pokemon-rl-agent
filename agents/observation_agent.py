@@ -11,6 +11,7 @@ class ObservationAgent(Player):
 
     def __init__(self, policy, **player_options):
         self.policy = policy
+        self.trajectories = {}
         super().__init__(**player_options)
 
         
@@ -29,4 +30,17 @@ class ObservationAgent(Player):
         if not (0 <= slot < len(moves)):
             raise ValueError(f"Invalid move slot: {slot}. Must be between 0 and {len(moves) - 1}.")
         
-        return self.create_order(moves[slot])
+        order = self.create_order(moves[slot])
+
+        decision = {
+
+            "observation": observation.copy(),
+            "action_mask": action_mask.copy(),
+            "slot": slot,
+
+        }
+
+        trajectory = self.trajectories.setdefault(battle.battle_tag, [])
+        trajectory.append(decision)
+
+        return order
